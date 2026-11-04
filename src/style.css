@@ -1,0 +1,135 @@
+@import 'tailwindcss';
+
+/*
+ * Hệ màu đỏ / trắng.
+ *
+ * Nền trắng ấm và viền hồng rất nhạt tạo cảm giác như một cuốn sổ giấy, thay
+ * cho giao diện nền tối xanh phổ biến của dashboard. Đỏ chỉ dành cho hành động
+ * chính, lựa chọn đang bật và trạng thái cần chú ý; phần còn lại dùng nâu-đen
+ * để màn hình không thành một mảng đỏ chói.
+ *
+ * Điểm dương dùng đỏ rượu đậm, điểm âm dùng đỏ tươi. Cả hai luôn có dấu +/- và
+ * không chỉ dựa vào màu, nên người khó phân biệt màu vẫn đọc được kết quả.
+ */
+@theme {
+  --color-ink-950: #fffaf9;
+  --color-ink-900: #ffffff;
+  --color-ink-800: #fff1f2;
+  --color-ink-700: #fecdd3;
+  --color-ink-600: #fda4af;
+  --color-ink-400: #806067;
+  --color-ink-200: #3f2026;
+
+  --color-brand-400: #e11d48;
+  --color-brand-500: #cf1738;
+  --color-brand-600: #b5122f;
+
+  /* Xanh chỉ dùng cho hành động cộng điểm. Tách khỏi màu brand đỏ để nhìn một
+     lần là phân biệt được cộng và trừ, kể cả khi hai nút đặt sát nhau. */
+  --color-plus-500: #2563eb;
+  --color-plus-600: #1d4ed8;
+
+  --color-gain-400: #7f1d2d;
+  --color-gain-500: #681522;
+  --color-loss-400: #dc2626;
+  --color-loss-500: #b91c1c;
+  --color-warn-400: #9f1239;
+
+  /* Chiều cao tối thiểu cho mọi vùng chạm — 44px theo khuyến nghị của Apple
+     và Android, dưới mức này ngón tay bấm trượt (N1). */
+  --spacing-touch: 2.75rem;
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue',
+    Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', monospace;
+}
+
+@layer base {
+  html {
+    /* Ngăn kéo-để-làm-mới và kéo lố ở hai đầu danh sách: trong màn hình nhập
+       điểm, cử chỉ kéo dọc rất dễ vô tình làm reload và mất dữ liệu đang nhập. */
+    overscroll-behavior-y: none;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-ink-950 text-ink-200 font-sans antialiased;
+    /* Tránh hiện tượng chọn-bôi-đen khi bấm nhanh nhiều lần vào nút +/-. */
+    -webkit-tap-highlight-color: transparent;
+    margin: 0;
+    min-height: 100dvh;
+  }
+
+  /* 16px là ngưỡng iOS Safari dùng để quyết định có tự phóng màn hình khi
+     focus input hay không. Dưới ngưỡng này màn hình nhập điểm sẽ nhảy. */
+  input,
+  select,
+  textarea,
+  button {
+    font-size: max(1rem, 16px);
+    font-family: inherit;
+  }
+
+  /* Ẩn mũi tên tăng/giảm của input[type=number]: trên điện thoại chúng vô dụng
+     và ăn mất chỗ của ô nhập. */
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type='number'] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-400;
+  }
+}
+
+@layer components {
+  /* Khoảng đệm cho vùng tai thỏ / thanh gesture, dùng ở header và thanh dính đáy. */
+  .pt-safe {
+    padding-top: calc(env(safe-area-inset-top, 0px) + var(--pt-safe-extra, 0px));
+  }
+  .pb-safe {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--pb-safe-extra, 0px));
+  }
+  .px-safe {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+
+  /* `.btn` phải đứng riêng chứ không được @apply vào `.btn-primary`: Tailwind v4
+     chỉ cho @apply các utility nó sinh ra, không nhận class tự khai báo ở đây.
+     Vì vậy markup dùng cặp class, ví dụ `class="btn btn-primary"`. */
+  .btn {
+    @apply inline-flex min-h-touch items-center justify-center gap-2 rounded-xl px-4
+      font-semibold transition-colors select-none
+      disabled:cursor-not-allowed disabled:opacity-45;
+  }
+  .btn-primary {
+    @apply bg-brand-600 text-white shadow-sm active:bg-brand-500;
+  }
+  .btn-ghost {
+    @apply border border-ink-700 bg-white text-ink-200 active:bg-ink-800;
+  }
+  .btn-danger {
+    @apply border border-loss-500/25 bg-loss-500/8 text-loss-500 active:bg-loss-500/15;
+  }
+  .btn-minus {
+    @apply border border-loss-500 bg-loss-500 text-white shadow-sm active:bg-loss-400;
+  }
+  .btn-plus {
+    @apply border border-plus-600 bg-plus-600 text-white shadow-sm active:bg-plus-500;
+  }
+
+  .card {
+    @apply rounded-2xl border border-ink-700 bg-white p-4 shadow-sm;
+  }
+
+  .field {
+    @apply min-h-touch w-full rounded-xl border border-ink-700 bg-ink-950 px-3 text-ink-200
+      placeholder:text-ink-400/70 focus:border-brand-500 focus:bg-white focus:outline-none;
+  }
+}

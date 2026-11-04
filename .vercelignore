@@ -1,0 +1,12 @@
+# Vercel tự build từ mã nguồn nên không cần tải bản build và các thứ chỉ dùng
+# lúc phát triển lên.
+#
+# Lưu ý: *không* loại trừ `tests/` — lệnh build có bước `vue-tsc --build`, và
+# tsconfig khai báo thư mục test là nguồn đầu vào. Thiếu nó, TypeScript báo
+# "No inputs were found in config file" và bản deploy thất bại.
+dist
+artifacts
+test-results
+playwright-report
+blob-report
+.env

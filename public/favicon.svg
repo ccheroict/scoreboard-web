@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!--
+    Ảnh nguồn để sinh toàn bộ icon PWA (`npm run icons`).
+    Hình vẽ nằm gọn trong vòng tròn an toàn giữa ảnh để bản maskable không bị
+    Android cắt mất góc.
+  -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#cf1738" />
+      <stop offset="1" stop-color="#991b2e" />
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#bg)" />
+
+  <!-- Khung "sổ điểm" -->
+  <rect x="136" y="120" width="240" height="272" rx="28" fill="#ffffff" />
+  <rect x="136" y="120" width="34" height="272" rx="28" fill="#fecdd3" />
+
+  <!-- Ba dòng điểm: một dương, một âm, một dương -->
+  <g stroke-linecap="round" stroke-width="22">
+    <path d="M206 196h60" stroke="#e5a3af" />
+    <path d="M206 256h60" stroke="#e5a3af" />
+    <path d="M206 316h60" stroke="#e5a3af" />
+  </g>
+
+  <!-- Dấu + / − / + bên phải, màu theo quy ước của app -->
+  <g stroke-linecap="round" stroke-width="24">
+    <path d="M300 196h44M322 174v44" stroke="#7f1d2d" />
+    <path d="M300 256h44" stroke="#dc2626" />
+    <path d="M300 316h44M322 294v44" stroke="#7f1d2d" />
+  </g>
+</svg>

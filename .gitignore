@@ -1,0 +1,38 @@
+node_modules
+dist
+dist-ssr
+dev-dist
+coverage
+*.local
+
+# Ảnh chụp giao diện do scripts/screenshots.mjs sinh ra — chỉ để xem trong lúc
+# phát triển, không phải dữ liệu cần theo repo.
+artifacts/
+.env
+.env.*
+!.env.example
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.DS_Store
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# Vercel
+.vercel
+
+# TypeScript build info
+*.tsbuildinfo
+
+.vercel
