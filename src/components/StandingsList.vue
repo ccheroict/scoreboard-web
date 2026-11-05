@@ -3,12 +3,11 @@
  * Bảng xếp hạng — phần trên của bảng điểm.
  *
  * Đây là thứ người ta nhìn vào giữa ván, nên nó đứng trước bảng chi tiết và
- * không cần cuộn ngang. Số tiền chỉ hiện khi ván có đặt mệnh giá; hiện "0 ₫" cho
- * ván không quy đổi tiền sẽ là nói sai.
+ * không cần cuộn ngang.
  */
 
 import type { Game, PlayerStanding } from '../domain/types';
-import { formatPoints, formatPointsAsMoney } from '../domain/money';
+import { formatPoints } from '../domain/money';
 import { hasLeft } from '../domain/scoring';
 
 const props = defineProps<{
@@ -16,8 +15,11 @@ const props = defineProps<{
   standings: PlayerStanding[];
 }>();
 
-function moneyOf(standing: PlayerStanding): string | null {
-  return formatPointsAsMoney(standing.total, props.game.moneyPerPoint, { signed: true });
+/** Âm đỏ, 0 vàng, dương xanh — dấu +/- vẫn hiện nên không chỉ dựa vào màu. */
+function scoreColor(total: number): string {
+  if (total < 0) return 'text-score-neg';
+  if (total > 0) return 'text-score-pos';
+  return 'text-score-zero';
 }
 
 /** Người đã rời ván vẫn nằm trong bảng, nhưng được ghi rõ là đã rời. */
@@ -57,12 +59,9 @@ function isGone(playerId: string): boolean {
       <span class="shrink-0 text-right">
         <span
           class="block font-mono text-xl font-bold tabular-nums"
-          :class="standing.total >= 0 ? 'text-gain-400' : 'text-loss-400'"
+          :class="scoreColor(standing.total)"
         >
           {{ formatPoints(standing.total) }}
-        </span>
-        <span v-if="moneyOf(standing)" class="block font-mono text-xs text-ink-400 tabular-nums">
-          {{ moneyOf(standing) }}
         </span>
       </span>
     </li>

@@ -10,7 +10,7 @@
 
 import type { Game } from './types';
 import { computeStandings, sortByRank } from './scoring';
-import { formatMoney, formatPoints, pointsToMoney } from './money';
+import { formatPoints } from './money';
 
 /** Chiều rộng cột tên, đủ cho phần lớn tên gọi trong một bàn chơi. */
 const NAME_WIDTH = 10;
@@ -27,8 +27,8 @@ function formatDate(timestamp: number): string {
 /**
  * Bảng điểm dạng văn bản.
  *
- * Gồm tên ván, số vòng, ngày, rồi danh sách theo hạng kèm điểm và tiền (nếu ván
- * có quy đổi). Người đã rời ván được ghi chú, vì nhìn bảng mà không có thông tin
+ * Gồm tên ván, số vòng, ngày, rồi danh sách theo hạng kèm điểm. Người đã rời
+ * ván được ghi chú, vì nhìn bảng mà không có thông tin
  * đó thì tưởng họ bỏ mấy vòng cuối không ăn gì.
  */
 export function scoreboardToText(game: Game): string {
@@ -46,15 +46,7 @@ export function scoreboardToText(game: Game): string {
     const name = standing.name.padEnd(NAME_WIDTH, ' ');
     const points = formatPoints(standing.total).padStart(POINTS_WIDTH, ' ');
 
-    const amount = pointsToMoney(standing.total, game.moneyPerPoint);
-    const money = amount === null ? '' : `  ${formatMoney(amount, { signed: true })}`;
-
-    lines.push(`${standing.rank}. ${name}${points}${money}`.trimEnd());
-  }
-
-  if (game.moneyPerPoint !== null) {
-    lines.push('');
-    lines.push(`(1 điểm = ${formatMoney(game.moneyPerPoint)})`);
+    lines.push(`${standing.rank}. ${name}${points}`.trimEnd());
   }
 
   return lines.join('\n');

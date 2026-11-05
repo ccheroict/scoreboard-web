@@ -39,8 +39,6 @@ await shot('02-home-empty');
 await page.getByRole('link', { name: /Ván mới/ }).click();
 await page.getByPlaceholder('Ví dụ: Tiến lên tối thứ 6').fill('Tiến lên tối thứ 6');
 await page.getByRole('button', { name: 'Bước 5 điểm' }).click();
-await page.getByRole('switch', { name: /Quy đổi điểm thành tiền/ }).click();
-await page.getByRole('button', { name: '2.000 ₫' }).click();
 await shot('03-new-game-rules');
 
 await page.getByRole('button', { name: /Tiếp: thêm người chơi/ }).click();

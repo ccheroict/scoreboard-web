@@ -3,8 +3,9 @@
  * Nhập điểm một vòng — màn hình được dùng nhiều nhất của app.
  *
  * Ba quyết định về trải nghiệm:
- * - Mỗi người một dòng cao, ô điểm nằm bên phải trong tầm ngón tay cái, kèm nút
- *   `±` vì bàn phím số của điện thoại không có dấu trừ.
+ * - Mỗi người một dòng cao, ô điểm nằm bên phải trong tầm ngón tay cái. Không
+ *   có nút `±`: bàn phím số không có dấu trừ, nên điểm âm nhập bằng nút `−`
+ *   bên dưới (bấm từ ô trống ra thẳng số âm).
  * - Tổng và số còn thiếu hiện liên tục ở thanh dính đáy, không phải chờ bấm lưu
  *   mới biết sai.
  * - Nút "Dồn phần còn lại" làm thay phép cộng nhẩm mấy số âm — chỗ dễ sai nhất.
@@ -101,14 +102,18 @@ void load();
 watch(() => [gameId.value, editingRoundId.value], load);
 
 /**
- * Ghi nháp sau mỗi lần sửa, hoãn một nhịp ngắn.
+ * Ghi nháp ngay sau mỗi lần sửa.
  *
- * Hoãn 400ms để không ghi xuống đĩa sau từng chữ số được gõ. Nhưng lần ghi đang
- * chờ **phải được ghi nốt** khi rời màn hình hay khi trang bị ẩn, chứ không được
- * huỷ: người dùng thường nhập số cuối rồi bấm quay lại ngay, và huỷ bỏ đúng là
- * làm mất phần vừa nhập — chính thứ cơ chế này tồn tại để cứu.
+ * Trước đây có hoãn 400ms để gom các chữ số, nhưng khi trình duyệt bị tắt
+ * cưỡng bức hoặc máy treo thì `pagehide` không chạy, và lần sửa cuối nằm trong
+ * khoảng chờ đó bị mất. Watcher của Vue đã gom mọi thay đổi trong cùng một nhịp
+ * thành một lần gọi, và nháp chỉ là một bản ghi nhỏ, nên ghi ngay là rẻ.
+ * IndexedDB thực hiện các lần ghi vào cùng bảng theo đúng thứ tự gọi, nên lần
+ * ghi sau luôn thắng.
+ *
+ * Lần ghi đang chờ (nếu có) vẫn phải được ghi nốt khi rời màn hình hay khi
+ * trang bị ẩn, chứ không được huỷ.
  */
-const AUTOSAVE_DELAY_MS = 400;
 let autoSaveTimer: ReturnType<typeof setTimeout> | undefined;
 let stopAutoSave: (() => void) | undefined;
 /** Có thay đổi chưa kịp ghi xuống đĩa. */
@@ -131,8 +136,7 @@ function startAutoSave() {
     draft,
     () => {
       hasUnsavedChanges = true;
-      clearTimeout(autoSaveTimer);
-      autoSaveTimer = setTimeout(flushDraft, AUTOSAVE_DELAY_MS);
+      flushDraft();
     },
     { deep: true },
   );
@@ -311,8 +315,8 @@ const title = computed(() => {
 
       <p class="text-sm text-ink-400">
         Gõ số, hoặc bấm <span class="font-mono">−</span>/<span class="font-mono">+</span> để tăng
-        giảm từng {{ pointStep }} điểm. Điểm ăn là số dương, điểm thua là số âm (nút
-        <span class="font-mono">±</span> đổi dấu). Ai không chơi vòng này thì để trống.
+        giảm từng {{ pointStep }} điểm. Điểm ăn là số dương, điểm thua là số âm (bấm
+        <span class="font-mono">−</span> từ ô trống để ra số âm). Ai không chơi vòng này thì để trống.
       </p>
 
       <ul class="flex flex-col gap-2">
@@ -330,7 +334,6 @@ const title = computed(() => {
 
             <NumberField
               :model-value="entryOf(player.id)"
-              sign-toggle
               @update:model-value="(value) => setEntry(player.id, value)"
               clearable
               class="w-44 shrink-0"

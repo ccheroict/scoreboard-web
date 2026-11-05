@@ -6,8 +6,8 @@
  *
  * **Nút nằm thành một hàng riêng, không chen cạnh ô nhập.** Một dòng người chơi
  * mà có `−`, ô nhập, `+`, `±`, `×` là năm vùng chạm; trên màn hình 360px thì mỗi
- * vùng còn chưa tới 44px, tức là bấm trượt. Hàng riêng cho phép hai nút rộng
- * nửa thẻ — gần như không thể bấm nhầm.
+ * vùng còn chưa tới 44px, tức là bấm trượt. Hàng riêng cho phép mỗi nút rộng
+ * một phần tư thẻ (khoảng 80px trên màn 360px), vẫn dư so với 44px.
  *
  * **Màu mang nghĩa trực tiếp.** Nút cộng luôn xanh, nút trừ luôn đỏ, nên nhìn
  * thoáng qua vẫn bấm đúng mà không cần đọc dấu. Con số bước vẫn hiện trên nút
@@ -28,7 +28,9 @@ const emit = defineEmits<{ step: [delta: number] }>();
 </script>
 
 <template>
-  <div class="grid grid-cols-2 gap-2">
+  <!-- Rộng bằng nửa thẻ và dạt phải, thẳng hàng với ô điểm. Chỉ thu chiều
+       ngang: chiều cao giữ 44px (min-h-touch), thấp hơn thì bấm trượt. -->
+  <div class="ml-auto grid w-1/2 grid-cols-2 gap-2">
     <button
       type="button"
       class="btn btn-minus min-h-touch gap-1.5"

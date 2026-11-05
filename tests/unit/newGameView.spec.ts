@@ -6,7 +6,6 @@
  */
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import { flushPromises } from '@vue/test-utils';
 import NewGameView from '../../src/views/NewGameView.vue';
 import { deleteAllGames, listGames } from '../../src/infra/gameRepo';
 import { clickByText, fillByLabel, mountView, waitFor } from './helpers/mountView';
@@ -43,26 +42,6 @@ describe('bước 1 — luật của ván', () => {
 
     expect(wrapper.find('[aria-label="Tên người chơi 1"]').exists()).toBe(true);
     expect(wrapper.find('[aria-label="Tên người chơi 4"]').exists()).toBe(true);
-  });
-
-  it('mệnh giá tiền chỉ hiện khi bật quy đổi', async () => {
-    const { wrapper } = await mountView(NewGameView, { route: '/game/new' });
-
-    expect(wrapper.find('[aria-label="Số tiền cho một điểm"]').exists()).toBe(false);
-
-    await clickByText(wrapper, 'Quy đổi điểm thành tiền');
-
-    expect(wrapper.find('[aria-label="Số tiền cho một điểm"]').exists()).toBe(true);
-  });
-
-  it('nút mệnh giá nhanh điền sẵn số tiền và hiện ví dụ', async () => {
-    const { wrapper } = await mountView(NewGameView, { route: '/game/new' });
-    await clickByText(wrapper, 'Quy đổi điểm thành tiền');
-
-    await clickByText(wrapper, '2.000');
-    await flushPromises();
-
-    expect(wrapper.text()).toContain('10 điểm =');
   });
 });
 
@@ -138,19 +117,6 @@ describe('bước 2 — người chơi', () => {
     await clickByText(wrapper, 'Bắt đầu ván');
 
     expect((await listGames('guest')).games[0]!.zeroSum).toBe(false);
-  });
-
-  it('bật quy đổi tiền thì mệnh giá được lưu vào ván', async () => {
-    const { wrapper } = await mountView(NewGameView, { route: '/game/new' });
-    await clickByText(wrapper, 'Quy đổi điểm thành tiền');
-    await fillByLabel(wrapper, 'Số tiền cho một điểm', '5000');
-    await openStep2(wrapper);
-
-    await fillByLabel(wrapper, 'Tên người chơi 1', 'An');
-    await fillByLabel(wrapper, 'Tên người chơi 2', 'Bình');
-    await clickByText(wrapper, 'Bắt đầu ván');
-
-    expect((await listGames('guest')).games[0]!.moneyPerPoint).toBe(5000);
   });
 });
 

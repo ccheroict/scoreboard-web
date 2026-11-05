@@ -1,9 +1,8 @@
 /**
  * Bảng điểm.
  *
- * Kiểm hai điều: con số hiện ra đúng (tổng, hạng, tiền), và những phân biệt tinh
- * tế không bị làm mất — "không chơi vòng này" khác "được 0 điểm", "không quy đổi
- * tiền" khác "0 đồng".
+ * Kiểm hai điều: con số hiện ra đúng (tổng, hạng), và những phân biệt tinh tế
+ * không bị làm mất — "không chơi vòng này" khác "được 0 điểm".
  */
 
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -61,6 +60,26 @@ describe('xếp hạng', () => {
     expect(ranks).toEqual(['1', '1', '3']);
   });
 
+  it('người đồng hạng xếp theo thứ tự được thêm vào ván, không theo tên', async () => {
+    const { wrapper } = await openBoard({
+      players: [['Chi', 10], ['An', 10], ['Bình', 10]],
+    });
+
+    const names = wrapper.findAll('li .truncate').map((el) => el.text());
+    expect(names).toEqual(['Chi', 'An', 'Bình']);
+  });
+
+  it('tổng âm màu đỏ, 0 màu vàng, dương màu xanh', async () => {
+    const { wrapper } = await openBoard({
+      players: [['An', 5], ['Bình', 0], ['Chi', -5]],
+    });
+
+    const totals = wrapper.findAll('li span.text-xl').map((el) => el.classes());
+    expect(totals[0]).toContain('text-score-pos');
+    expect(totals[1]).toContain('text-score-zero');
+    expect(totals[2]).toContain('text-score-neg');
+  });
+
   it('chế độ điểm thấp: bảng xếp hạng đảo chiều nhưng cột chi tiết giữ nguyên', async () => {
     const { wrapper } = await openBoard({
       players: [['An', 0], ['Bình', 0], ['Chi', 0]],
@@ -85,31 +104,6 @@ describe('xếp hạng', () => {
 
     expect(wrapper.text()).toContain('+70');
     expect(wrapper.text()).toContain('+50');
-  });
-});
-
-describe('quy đổi tiền', () => {
-  it('hiện số tiền tương ứng khi ván có mệnh giá', async () => {
-    const { wrapper } = await openBoard({
-      players: [['An', 0], ['Bình', 0]],
-      rounds: [{ An: -30, Bình: 30 }],
-      moneyPerPoint: 1000,
-    });
-
-    const text = wrapper.text().replace(/\s+/gu, ' ');
-    expect(text).toContain('-30.000');
-    expect(text).toContain('+30.000');
-    expect(text).toContain('1 điểm = 1.000');
-  });
-
-  it('ván không quy đổi tiền thì không hiện đồng nào', async () => {
-    const { wrapper } = await openBoard({
-      players: [['An', 0], ['Bình', 0]],
-      rounds: [{ An: -30, Bình: 30 }],
-      moneyPerPoint: null,
-    });
-
-    expect(wrapper.text()).not.toContain('₫');
   });
 });
 

@@ -3,7 +3,7 @@
  * Bảng điểm của một ván.
  *
  * Hai tầng thông tin, theo đúng thứ tự người ta cần: xếp hạng trước (ai đang
- * thắng, bao nhiêu tiền), bảng chi tiết từng vòng sau (để soát lại và để sửa).
+ * thắng), bảng chi tiết từng vòng sau (để soát lại và để sửa).
  *
  * Ván đã chốt chuyển sang chỉ đọc: không nhập vòng mới, không sửa vòng cũ. Đó là
  * ý nghĩa của việc "kết thúc ván" — nhưng vẫn mở lại được, vì bấm nhầm thì không
@@ -17,7 +17,6 @@ import ConfirmAction from '../components/ConfirmAction.vue';
 import ScoreTable from '../components/ScoreTable.vue';
 import StandingsList from '../components/StandingsList.vue';
 import { DEFAULT_POINT_STEP } from '../domain/gameOps';
-import { formatMoney } from '../domain/money';
 import { scoreboardToText } from '../domain/report';
 import type { Round } from '../domain/types';
 import { shareText } from '../infra/share';
@@ -46,9 +45,6 @@ const rulesLabel = computed(() => {
   // nhập điểm và được chọn một lần lúc lập ván rồi dễ quên.
   if (game.pointStep !== DEFAULT_POINT_STEP) {
     parts.push(`bước ${game.pointStep} điểm`);
-  }
-  if (game.moneyPerPoint !== null) {
-    parts.push(`1 điểm = ${formatMoney(game.moneyPerPoint)}`);
   }
   return parts.join(' · ');
 });

@@ -32,7 +32,7 @@ export default defineConfig({
         name: 'Sổ Điểm — Tính điểm trò chơi',
         short_name: 'Sổ Điểm',
         description:
-          'Ghi và tính điểm các trò chơi nhiều người: điểm âm/dương, kiểm tra tổng điểm mỗi vòng, quy đổi tiền.',
+          'Ghi và tính điểm các trò chơi nhiều người: điểm âm/dương, kiểm tra tổng điểm mỗi vòng.',
         lang: 'vi',
         dir: 'ltr',
         theme_color: '#b5122f',

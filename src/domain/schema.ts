@@ -56,8 +56,9 @@ const gameShape = z.object({
    * trước khi có lựa chọn hai chiều. Vì có default nên không cần tăng version.
    */
   scoreOrder: z.enum(['high-to-low', 'low-to-high']).default('high-to-low'),
-  /** Mệnh giá phải dương; "không quy đổi tiền" được biểu diễn bằng `null`. */
-  moneyPerPoint: z.number().positive().finite().nullable(),
+  // `moneyPerPoint` đã bị bỏ cùng tính năng quy đổi tiền. Ván cũ và file backup
+  // cũ vẫn còn trường này; `z.object` mặc định lược bỏ khoá lạ nên vẫn đọc được
+  // mà không cần tăng `SCHEMA_VERSION`.
   status: z.enum(['active', 'finished']),
   players: z.array(playerSchema),
   rounds: z.array(roundSchema),

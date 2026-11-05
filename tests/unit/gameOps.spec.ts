@@ -29,7 +29,6 @@ function input(overrides: Partial<NewGameInput> = {}): NewGameInput {
     name: 'Tiến lên tối thứ 6',
     ownerKey: 'guest',
     zeroSum: true,
-    moneyPerPoint: 1000,
     players: [
       { name: 'An', initialScore: 0 },
       { name: 'Bình', initialScore: 0 },
@@ -157,19 +156,6 @@ describe('validateNewGame', () => {
     );
 
     expect(issues.some((i) => i.field === 'player' && i.index === 0)).toBe(true);
-  });
-
-  it('mệnh giá 0 hoặc âm: chặn, và chỉ cách bỏ quy đổi tiền', () => {
-    expect(validateNewGame(input({ moneyPerPoint: 0 })).some((i) => i.field === 'moneyPerPoint')).toBe(
-      true,
-    );
-    expect(
-      validateNewGame(input({ moneyPerPoint: -5 })).find((i) => i.field === 'moneyPerPoint')?.message,
-    ).toMatch(/để trống/u);
-  });
-
-  it('không quy đổi tiền là hợp lệ', () => {
-    expect(validateNewGame(input({ moneyPerPoint: null }))).toEqual([]);
   });
 
   it('báo mọi lỗi cùng lúc thay vì dừng ở lỗi đầu', () => {

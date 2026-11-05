@@ -22,7 +22,6 @@ const AN = { email: 'an@gmail.com', name: 'Nguyễn An', picture: 'https://examp
 const sampleGame = {
   name: 'Ván mẫu',
   zeroSum: true,
-  moneyPerPoint: null,
   players: [
     { name: 'An', initialScore: 0 },
     { name: 'Bình', initialScore: 0 },

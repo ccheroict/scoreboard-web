@@ -35,6 +35,12 @@
   --color-loss-500: #b91c1c;
   --color-warn-400: #9f1239;
 
+  /* Màu tổng điểm trong bảng xếp hạng: âm đỏ, 0 vàng, dương xanh. Chọn sắc độ
+     600 để chữ vẫn đủ tương phản trên nền trắng (vàng nhạt hơn sẽ khó đọc). */
+  --color-score-neg: #dc2626;
+  --color-score-zero: #ca8a04;
+  --color-score-pos: #16a34a;
+
   /* Chiều cao tối thiểu cho mọi vùng chạm — 44px theo khuyến nghị của Apple
      và Android, dưới mức này ngón tay bấm trượt (N1). */
   --spacing-touch: 2.75rem;
@@ -50,6 +56,11 @@
        điểm, cử chỉ kéo dọc rất dễ vô tình làm reload và mất dữ liệu đang nhập. */
     overscroll-behavior-y: none;
     -webkit-text-size-adjust: 100%;
+    /* Tắt phóng to khi chạm đúp. Trên màn hình nhập điểm, bấm nhanh `+1` hai lần
+       là thao tác bình thường; không có dòng này thì trình duyệt coi đó là
+       chạm đúp để phóng màn hình và nuốt mất lần bấm thứ hai. `manipulation`
+       vẫn giữ zoom bằng hai ngón, nên người cần phóng chữ vẫn phóng được. */
+    touch-action: manipulation;
   }
 
   body {
@@ -107,6 +118,9 @@
     @apply inline-flex min-h-touch items-center justify-center gap-2 rounded-xl px-4
       font-semibold transition-colors select-none
       disabled:cursor-not-allowed disabled:opacity-45;
+    /* Đặt lại ngay trên nút: iOS Safari không phải lúc nào cũng áp
+       `touch-action` kế thừa từ `html` cho phần tử được chạm. */
+    touch-action: manipulation;
   }
   .btn-primary {
     @apply bg-brand-600 text-white shadow-sm active:bg-brand-500;

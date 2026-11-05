@@ -17,7 +17,6 @@ describe('parseGame — bản ghi hợp lệ', () => {
         name: 'Tiến lên tối thứ 6',
         ownerKey: 'guest',
         zeroSum: true,
-        moneyPerPoint: 1000,
         players: [
           { name: 'An', initialScore: 0 },
           { name: 'Bình', initialScore: 0 },
@@ -29,10 +28,13 @@ describe('parseGame — bản ghi hợp lệ', () => {
     expect(parseGame(structuredClone(game))).toEqual(game);
   });
 
-  it('đọc được ván không quy đổi tiền', () => {
-    const game = buildGame({ players: [['An', 0], ['Bình', 0]], moneyPerPoint: null });
+  it('ván cũ còn trường moneyPerPoint vẫn đọc được, trường đó bị bỏ', () => {
+    const old = {
+      ...buildGame({ players: [['An', 0], ['Bình', 0]] }),
+      moneyPerPoint: 1000,
+    };
 
-    expect(parseGame(structuredClone(game)).moneyPerPoint).toBeNull();
+    expect(parseGame(old)).not.toHaveProperty('moneyPerPoint');
   });
 
   it('ván lưu trước khi có tuỳ chọn bước điểm vẫn đọc được, nhận bước mặc định 1', () => {
@@ -109,14 +111,6 @@ describe('parseGame — bản ghi hỏng', () => {
     game.rounds[0]!.entries['p:KhôngTồnTại'] = 5;
 
     expect(() => parseGame(game)).toThrow(/không tồn tại/u);
-  });
-
-  it('mệnh giá tiền bằng 0 hoặc âm: từ chối (không quy đổi phải là null)', () => {
-    const zero = buildGame({ players: [['An', 0]], moneyPerPoint: 0 });
-    const negative = buildGame({ players: [['An', 0]], moneyPerPoint: -1000 });
-
-    expect(() => parseGame(zero)).toThrow(GameDataError);
-    expect(() => parseGame(negative)).toThrow(GameDataError);
   });
 
   it('điểm có phần thập phân: từ chối', () => {

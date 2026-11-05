@@ -24,7 +24,6 @@ export interface NewGameInput {
   name: string;
   ownerKey: string;
   zeroSum: boolean;
-  moneyPerPoint: number | null;
   /** Bước tăng/giảm của nút `−`/`+`. Bỏ trống thì dùng `DEFAULT_POINT_STEP`. */
   pointStep?: number;
   /** Hạng 1 là điểm cao nhất hay thấp nhất. Bỏ trống thì điểm cao đứng trước. */
@@ -66,7 +65,6 @@ export function createGame(input: NewGameInput, now: number = Date.now()): Game 
     ownerKey: input.ownerKey,
     name: input.name.trim(),
     zeroSum: input.zeroSum,
-    moneyPerPoint: input.moneyPerPoint,
     pointStep: input.pointStep ?? DEFAULT_POINT_STEP,
     scoreOrder: input.scoreOrder ?? DEFAULT_SCORE_ORDER,
     status: 'active',
@@ -267,8 +265,8 @@ export function validateNewPlayer(game: Game, input: NewPlayerInput): string | n
 
 /** Một chỗ chưa hợp lệ trong form lập ván. */
 export interface NewGameIssue {
-  /** `name`, `moneyPerPoint`, `pointStep`, `players`, hoặc `player` kèm `index`. */
-  field: 'name' | 'moneyPerPoint' | 'pointStep' | 'players' | 'player';
+  /** `name`, `pointStep`, `players`, hoặc `player` kèm `index`. */
+  field: 'name' | 'pointStep' | 'players' | 'player';
   /** Vị trí người chơi trong danh sách, khi `field` là `player`. */
   index?: number;
   message: string;
@@ -291,15 +289,6 @@ export function validateNewGame(input: NewGameInput): NewGameIssue[] {
       field: 'name',
       message: `Tên ván không quá ${MAX_NAME_LENGTH} ký tự.`,
     });
-  }
-
-  if (input.moneyPerPoint !== null) {
-    if (!Number.isFinite(input.moneyPerPoint) || input.moneyPerPoint <= 0) {
-      issues.push({
-        field: 'moneyPerPoint',
-        message: 'Mệnh giá phải lớn hơn 0. Không quy đổi tiền thì để trống ô này.',
-      });
-    }
   }
 
   if (input.pointStep !== undefined) {

@@ -27,7 +27,6 @@ function sampleGame(overrides: { name?: string; ownerKey?: string } = {}) {
       name: overrides.name ?? 'Ván mẫu',
       ownerKey: overrides.ownerKey ?? 'guest',
       zeroSum: true,
-      moneyPerPoint: 1000,
       players: [
         { name: 'An', initialScore: 0 },
         { name: 'Bình', initialScore: 0 },

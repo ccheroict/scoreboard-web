@@ -18,7 +18,6 @@ export interface GameSpec {
   /** Mỗi phần tử là một vòng: `{ tên: điểm }`. Tên nào thiếu là không tham gia. */
   rounds?: Record<string, number>[];
   zeroSum?: boolean;
-  moneyPerPoint?: number | null;
   pointStep?: number;
   scoreOrder?: Game['scoreOrder'];
   status?: Game['status'];
@@ -55,7 +54,6 @@ export function buildGame(spec: GameSpec): Game {
     ownerKey: spec.ownerKey ?? 'guest',
     name: 'Ván test',
     zeroSum: spec.zeroSum ?? false,
-    moneyPerPoint: spec.moneyPerPoint ?? null,
     pointStep: spec.pointStep ?? 1,
     scoreOrder: spec.scoreOrder ?? 'high-to-low',
     status: spec.status ?? 'active',

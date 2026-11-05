@@ -39,7 +39,12 @@ class ScoreboardDb extends Dexie {
   drafts!: Table<DraftRecord, string>;
 
   constructor(name: string = DB_NAME) {
-    super(name);
+    // `strict`: chỉ báo ghi xong khi dữ liệu đã thực sự xuống đĩa. Mặc định của
+    // Chrome là `relaxed` — nhanh hơn, nhưng máy treo rồi khởi động lại thì có
+    // thể mất lần ghi cuối dù app đã tưởng là lưu xong. Bản ghi ở đây rất nhỏ,
+    // nên cái giá vài mili giây mỗi lần ghi là đáng. Trình duyệt khác bỏ qua
+    // tuỳ chọn này.
+    super(name, { chromeTransactionDurability: 'strict' });
     this.version(1).stores({
       // `ownerKey` để lọc theo tài khoản (R1), `status` để tách ván đang chơi
       // khỏi ván đã xong, `createdAt` để sắp theo thời gian.

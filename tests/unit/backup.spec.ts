@@ -26,7 +26,6 @@ function sampleGame(overrides: { id?: string; name?: string; ownerKey?: string }
     id: overrides.id,
     players: [['An', 100], ['Bình', 0]],
     rounds: [{ An: -30, Bình: 30 }, { An: 0, Bình: 0 }],
-    moneyPerPoint: 1000,
     zeroSum: true,
     ownerKey: overrides.ownerKey ?? 'guest',
   });

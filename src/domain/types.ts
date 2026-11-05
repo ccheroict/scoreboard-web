@@ -3,7 +3,7 @@
  *
  * Nguyên tắc xuyên suốt: **chỉ lưu dữ liệu gốc, không lưu dữ liệu tính được**.
  * Ván chơi chỉ chứa điểm khởi đầu của từng người và điểm ăn/thua của từng vòng.
- * Tổng điểm, xếp hạng, số tiền đều được tính lại mỗi lần cần dùng
+ * Tổng điểm và xếp hạng đều được tính lại mỗi lần cần dùng
  * (xem `scoring.ts`). Nhờ vậy sửa hay xoá một vòng không bao giờ làm tổng bị
  * lệch, vì không có bản sao nào để đồng bộ sai (N4, R6).
  */
@@ -82,8 +82,6 @@ export interface Game {
   pointStep: number;
   /** Cách xác định hạng 1: điểm cao nhất hoặc điểm thấp nhất. */
   scoreOrder: ScoreOrder;
-  /** Số tiền ứng với 1 điểm; `null` nghĩa là không quy đổi tiền. */
-  moneyPerPoint: number | null;
   status: GameStatus;
   players: Player[];
   rounds: Round[];

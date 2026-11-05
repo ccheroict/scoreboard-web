@@ -20,7 +20,6 @@ async function seedGame(options: { zeroSum?: boolean; rounds?: Game['rounds'] } 
       name: 'Tiến lên',
       ownerKey: 'guest',
       zeroSum: options.zeroSum ?? true,
-      moneyPerPoint: null,
       players: [
         { name: 'An', initialScore: 0 },
         { name: 'Bình', initialScore: 0 },
@@ -148,16 +147,16 @@ describe('zero-sum tắt', () => {
 });
 
 describe('ô nhập điểm', () => {
-  it('nhập được điểm âm bằng nút đổi dấu, vì bàn phím số không có dấu trừ', async () => {
+  it('không có nút đổi dấu; điểm âm nhập bằng nút trừ', async () => {
     const game = await seedGame({ zeroSum: false });
     const { wrapper } = await mountView(RoundEntryView, { route: `/game/${game.id}/round/new` });
     await waitFor(() => wrapper.text().includes('An'));
 
-    await fillByLabel(wrapper, 'Điểm của An', '30');
-    const signButtons = wrapper.findAll('[aria-label="Đổi dấu điểm"]');
-    await signButtons[0]!.trigger('click');
+    expect(wrapper.find('[aria-label="Đổi dấu điểm"]').exists()).toBe(false);
 
-    expect(wrapper.find<HTMLInputElement>('[aria-label="Điểm của An"]').element.value).toBe('-30');
+    await wrapper.find('[aria-label^="Giảm"][aria-label$="cho An"]').trigger('click');
+
+    expect(Number(wrapper.find<HTMLInputElement>('[aria-label="Điểm của An"]').element.value)).toBeLessThan(0);
   });
 
   it('bỏ ký tự không phải số, không để giá trị vô nghĩa lọt vào', async () => {

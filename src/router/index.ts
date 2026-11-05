@@ -10,8 +10,14 @@
  * bộ tuyến thật, không phải một bản sao dễ lệch.
  */
 
-import { createRouter, createWebHashHistory, type RouteRecordRaw } from 'vue-router';
+import {
+  createRouter,
+  createWebHashHistory,
+  type RouteLocationNormalized,
+  type RouteRecordRaw,
+} from 'vue-router';
 import { useAuthStore } from '../stores/authStore';
+import { readPref, removePref, writePref } from '../infra/localPrefs';
 
 export const routes: RouteRecordRaw[] = [
   {
@@ -98,3 +104,47 @@ export const onboardingGuard: Parameters<typeof router.beforeEach>[0] = (to) => 
 };
 
 router.beforeEach(onboardingGuard);
+
+/** Khoá localStorage nhớ màn hình ván chơi đang mở dở. */
+export const LAST_SCREEN_PREF = 'scoreboard.lastScreen';
+
+/** Những màn hình đáng quay lại khi mở app: mọi màn hình thuộc một ván. */
+const RESUMABLE_ROUTES = new Set(['game', 'game-players', 'round-new', 'round-edit']);
+
+/**
+ * Ghi nhớ màn hình ván chơi đang mở, để mở lại app thì quay về đúng chỗ.
+ *
+ * Rời về trang chủ hay màn hình khác là chủ động thoát ván, nên xoá ghi nhớ:
+ * không ai muốn bị kéo lại vào ván mình vừa bấm thoát ra.
+ */
+export function rememberScreen(to: RouteLocationNormalized): void {
+  if (to.name && RESUMABLE_ROUTES.has(String(to.name))) {
+    writePref(LAST_SCREEN_PREF, to.fullPath);
+  } else if (to.name !== 'welcome') {
+    removePref(LAST_SCREEN_PREF);
+  }
+}
+
+/**
+ * Lần điều hướng đầu tiên sau khi mở app (kể cả sau khi trình duyệt bị tắt cưỡng
+ * bức hay máy treo): nếu đang vào trang chủ mà còn nhớ một ván đang dở thì đưa
+ * thẳng về ván đó. Màn hình nhập điểm tự khôi phục nháp, nên người dùng thấy lại
+ * đúng các ô vừa nhập.
+ *
+ * Chỉ chặn khi đích là trang chủ — mở bằng deep link thì tôn trọng deep link.
+ * Ván đã bị xoá thì màn hình bảng điểm tự báo không tìm thấy.
+ */
+export function createResumeGuard(): Parameters<typeof router.beforeEach>[0] {
+  let firstNavigation = true;
+  return (to) => {
+    if (!firstNavigation) return true;
+    firstNavigation = false;
+
+    if (to.name !== 'home') return true;
+    const last = readPref(LAST_SCREEN_PREF);
+    return last ? { path: last, replace: true } : true;
+  };
+}
+
+router.beforeEach(createResumeGuard());
+router.afterEach((to) => rememberScreen(to));

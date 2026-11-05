@@ -21,7 +21,6 @@ import {
 } from '../domain/gameOps';
 import type { NewGameIssue } from '../domain/gameOps';
 import type { ScoreOrder } from '../domain/types';
-import { formatMoney } from '../domain/money';
 import { useGamesStore } from '../stores/gamesStore';
 
 const router = useRouter();
@@ -37,8 +36,6 @@ const zeroSum = ref(true);
 /** Mặc định các trò thông thường coi điểm cao là thắng. */
 const scoreOrder = ref<ScoreOrder>('high-to-low');
 const pointStep = ref<number>(DEFAULT_POINT_STEP);
-const convertToMoney = ref(false);
-const moneyPerPoint = ref<number | null>(null);
 
 /** Bốn dòng sẵn — số người thường gặp nhất; dòng để trống sẽ bị bỏ qua. */
 const playerRows = ref<{ name: string; initialScore: number | null }[]>([
@@ -68,7 +65,6 @@ const draft = computed(() => ({
   zeroSum: zeroSum.value,
   scoreOrder: scoreOrder.value,
   pointStep: pointStep.value,
-  moneyPerPoint: convertToMoney.value ? moneyPerPoint.value : null,
   players: filledPlayers.value.map((row) => ({
     name: row.name,
     initialScore: row.initialScore ?? 0,
@@ -90,9 +86,7 @@ function issueForRow(rowIndex: number): string | null {
   return issues.value.find((i) => i.field === 'player' && i.index === filled)?.message ?? null;
 }
 
-const step1Issues = computed(() =>
-  issues.value.filter((i) => i.field === 'name' || i.field === 'moneyPerPoint'),
-);
+const step1Issues = computed(() => issues.value.filter((i) => i.field === 'name'));
 
 function goToStep2() {
   showIssues.value = true;
@@ -124,7 +118,6 @@ async function submit() {
     zeroSum: draft.value.zeroSum,
     scoreOrder: draft.value.scoreOrder,
     pointStep: draft.value.pointStep,
-    moneyPerPoint: draft.value.moneyPerPoint,
     players: draft.value.players,
   });
   isSubmitting.value = false;
@@ -133,15 +126,6 @@ async function submit() {
     await router.replace({ name: 'game', params: { id: created.id } });
   }
 }
-
-const moneyPresets = [1000, 2000, 5000, 10000];
-
-/** Ví dụ cụ thể giúp hiểu mệnh giá: thua 10 điểm là mất bao nhiêu tiền. */
-const moneyExample = computed(() => {
-  const rate = moneyPerPoint.value;
-  if (!convertToMoney.value || rate === null || rate <= 0) return null;
-  return `10 điểm = ${formatMoney(rate * 10)}`;
-});
 </script>
 
 <template>
@@ -238,42 +222,6 @@ const moneyExample = computed(() => {
           </button>
         </div>
       </fieldset>
-
-      <div class="card flex flex-col gap-3">
-        <ToggleSwitch
-          v-model="convertToMoney"
-          label="Quy đổi điểm thành tiền"
-          hint="Bảng điểm sẽ hiện thêm số tiền tương ứng."
-        />
-
-        <div v-if="convertToMoney" class="flex flex-col gap-2">
-          <!-- Không dùng <label for>: NumberField bọc ô nhập trong một thẻ div,
-               nên nhãn sẽ trỏ vào vỏ chứ không vào ô. Ô tự mang aria-label. -->
-          <span class="text-sm text-ink-400">Số tiền cho 1 điểm</span>
-          <NumberField
-            v-model="moneyPerPoint"
-            :allow-negative="false"
-            :invalid="!!issueFor('moneyPerPoint')"
-            placeholder="1000"
-            aria-label="Số tiền cho một điểm"
-          />
-          <div class="flex flex-wrap gap-2">
-            <button
-              v-for="preset in moneyPresets"
-              :key="preset"
-              type="button"
-              class="btn btn-ghost px-3 text-sm"
-              @click="moneyPerPoint = preset"
-            >
-              {{ formatMoney(preset) }}
-            </button>
-          </div>
-          <p v-if="moneyExample" class="text-sm text-ink-400">{{ moneyExample }}</p>
-          <p v-if="issueFor('moneyPerPoint')" class="text-sm text-loss-400">
-            {{ issueFor('moneyPerPoint') }}
-          </p>
-        </div>
-      </div>
 
       <button type="button" class="btn btn-primary mt-auto" @click="goToStep2">
         Tiếp: thêm người chơi

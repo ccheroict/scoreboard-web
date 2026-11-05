@@ -2,7 +2,7 @@
 
 App ghi điểm cho các trò chơi nhiều người (tiến lên, phỏm, mạt chược, bài cào…).
 Trọng tài lập ván, thêm người chơi, nhập điểm từng vòng; app tự cộng tổng, xếp
-hạng, quy đổi tiền, và chặn sai sót bằng ràng buộc **tổng điểm mỗi vòng = 0**.
+hạng, và chặn sai sót bằng ràng buộc **tổng điểm mỗi vòng = 0**.
 
 Thiết kế cho **browser điện thoại**: cài được về màn hình chính và **chạy được
 khi không có mạng**.
@@ -182,8 +182,6 @@ không khớp *chính xác* với địa chỉ đang mở app.
   **điểm thấp xếp trước**. Bảng tổng kết tự sắp xếp lại sau mỗi vòng; người bằng
   điểm vẫn đồng hạng. Thứ tự cột ở bảng chi tiết luôn giữ nguyên để không bị
   nhảy vị trí khi đang đối chiếu.
-- **Quy đổi tiền** (tuỳ chọn): đặt số tiền cho 1 điểm, bảng điểm hiện thêm số
-  tiền tương ứng.
 - **Kết thúc ván**: chuyển ván sang chỉ đọc. Mở lại được bất cứ lúc nào.
 
 ---
@@ -197,7 +195,7 @@ src/
 │  ├─ scoring.ts   computeStandings, roundSum, remainingToZero, validateRound
 │  ├─ gameOps.ts   Lập ván, thêm/sửa/xoá vòng, thêm người chơi
 │  ├─ schema.ts    Kiểm dữ liệu ở biên (zod)
-│  ├─ money.ts     Định dạng số và tiền theo vi-VN
+│  ├─ money.ts     Định dạng số theo vi-VN
 │  └─ report.ts    Bảng điểm dạng văn bản để gửi Zalo
 ├─ infra/      Lưu trữ và tích hợp ngoài
 │  ├─ db.ts        Dexie / IndexedDB

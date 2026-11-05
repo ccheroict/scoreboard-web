@@ -171,9 +171,19 @@ export function applyStep(current: number | null | undefined, delta: number): nu
   return next === 0 ? 0 : next;
 }
 
-/** Sắp xếp một bản sao theo hạng, để dựng bảng xếp hạng. */
+/**
+ * Sắp xếp một bản sao theo hạng, để dựng bảng xếp hạng.
+ *
+ * Người đồng hạng giữ thứ tự được thêm vào ván. `standings` từ
+ * `computeStandings` đã theo đúng thứ tự `game.players`, nên vị trí ban đầu
+ * chính là thứ tự tham gia; ghi rõ vị trí làm khoá phụ thay vì dựa vào việc
+ * `Array.prototype.sort` ổn định.
+ */
 export function sortByRank(standings: PlayerStanding[]): PlayerStanding[] {
-  return [...standings].sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name, 'vi'));
+  return standings
+    .map((standing, order) => ({ standing, order }))
+    .sort((a, b) => a.standing.rank - b.standing.rank || a.order - b.order)
+    .map(({ standing }) => standing);
 }
 
 /**

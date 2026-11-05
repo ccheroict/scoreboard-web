@@ -34,30 +34,6 @@ describe('scoreboardToText', () => {
     ]);
   });
 
-  it('kèm số tiền khi ván có mệnh giá, và ghi rõ mệnh giá ở cuối', () => {
-    const game = buildGame({
-      players: [['An', 0], ['Bình', 0]],
-      rounds: [{ An: -30, Bình: 30 }],
-      moneyPerPoint: 1000,
-    });
-
-    const text = norm(scoreboardToText(game));
-
-    expect(text).toContain('+30.000 ₫');
-    expect(text).toContain('-30.000 ₫');
-    expect(text).toContain('(1 điểm = 1.000 ₫)');
-  });
-
-  it('ván không quy đổi tiền thì không có dòng tiền nào', () => {
-    const game = buildGame({
-      players: [['An', 0], ['Bình', 0]],
-      rounds: [{ An: -30, Bình: 30 }],
-      moneyPerPoint: null,
-    });
-
-    expect(scoreboardToText(game)).not.toContain('₫');
-  });
-
   it('một vòng thì nói "1 vòng", không phải "1 vòngs"', () => {
     const game = buildGame({ players: [['An', 0], ['Bình', 0]], rounds: [{ An: -1, Bình: 1 }] });
 
@@ -89,7 +65,6 @@ describe('scoreboardToText', () => {
     const game = buildGame({
       players: [['An', 0], ['Bình', 0]],
       rounds: [{ An: -1, Bình: 1 }],
-      moneyPerPoint: 1000,
     });
 
     const text = scoreboardToText(game);

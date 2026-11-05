@@ -14,7 +14,6 @@ import { deleteAllGames, getGame, listGames } from '../../src/infra/gameRepo';
 const sample = {
   name: 'Ván mẫu',
   zeroSum: true,
-  moneyPerPoint: 1000,
   players: [
     { name: 'An', initialScore: 0 },
     { name: 'Bình', initialScore: 0 },
