@@ -36,3 +36,7 @@ artifacts/
 *.tsbuildinfo
 
 .vercel
+.env*
+
+# Vite dev server output
+dev.log

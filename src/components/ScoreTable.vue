@@ -53,7 +53,10 @@ const toneClass = {
 </script>
 
 <template>
-  <div class="overflow-x-auto rounded-2xl border border-ink-700/70">
+  <!-- `isolate` tạo stacking context riêng: z-index của cột tên dính trái chỉ
+       có nghĩa bên trong bảng. Thiếu nó, ô "Tổng" (z-10/z-20) nổi lên trên thanh
+       nút dính đáy và header của trang khi cuộn. -->
+  <div class="isolate overflow-x-auto rounded-2xl border border-ink-700/70">
     <table class="w-full border-collapse text-sm">
       <caption class="sr-only">
         Điểm từng vòng của ván {{ game.name }}
