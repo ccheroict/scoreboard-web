@@ -180,8 +180,9 @@ không khớp *chính xác* với địa chỉ đang mở app.
   và vị trí trong bảng. Có thể cho chơi lại.
 - **Chế độ xếp hạng** chọn khi lập ván: **điểm cao xếp trước** (mặc định) hoặc
   **điểm thấp xếp trước**. Bảng tổng kết tự sắp xếp lại sau mỗi vòng; người bằng
-  điểm vẫn đồng hạng. Thứ tự cột ở bảng chi tiết luôn giữ nguyên để không bị
-  nhảy vị trí khi đang đối chiếu.
+  điểm vẫn đồng hạng — dòng đầu của nhóm hiện số hạng, các dòng sau hiện dấu `=`
+  để không có hai con số giống nhau xếp liền nhau. Thứ tự cột ở bảng chi tiết
+  luôn giữ nguyên để không bị nhảy vị trí khi đang đối chiếu.
 - **Kết thúc ván**: chuyển ván sang chỉ đọc. Mở lại được bất cứ lúc nào.
 
 ---

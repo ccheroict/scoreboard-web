@@ -56,8 +56,13 @@ describe('xếp hạng', () => {
       players: [['An', 30], ['Bình', 30], ['Chi', 10]],
     });
 
-    const ranks = wrapper.findAll('li span.w-7').map((el) => el.text());
-    expect(ranks).toEqual(['1', '1', '3']);
+    // An và Bình cùng 30 → cùng hạng 1, nên Bình hiện dấu `=` thay vì lặp lại
+    // số 1; Chi là hạng 3. Chi tiết cách hiện ở `standingsList.spec.ts`.
+    const ranks = wrapper.findAll('li span.w-7').map((cell) => {
+      const visible = cell.find('[aria-hidden="true"]');
+      return visible.exists() ? visible.text() : cell.text();
+    });
+    expect(ranks).toEqual(['1', '=', '3']);
   });
 
   it('người đồng hạng xếp theo thứ tự được thêm vào ván, không theo tên', async () => {
