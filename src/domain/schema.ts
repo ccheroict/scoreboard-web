@@ -56,6 +56,11 @@ const gameShape = z.object({
    * trước khi có lựa chọn hai chiều. Vì có default nên không cần tăng version.
    */
   scoreOrder: z.enum(['high-to-low', 'low-to-high']).default('high-to-low'),
+  /**
+   * Người cầm cờ. Tuỳ chọn, không có default: ván cũ không có trường này vẫn đọc
+   * được và giữ nguyên hình dạng, nên không cần tăng `SCHEMA_VERSION`.
+   */
+  flagHolderId: z.string().min(1).nullable().optional(),
   // `moneyPerPoint` đã bị bỏ cùng tính năng quy đổi tiền. Ván cũ và file backup
   // cũ vẫn còn trường này; `z.object` mặc định lược bỏ khoá lạ nên vẫn đọc được
   // mà không cần tăng `SCHEMA_VERSION`.

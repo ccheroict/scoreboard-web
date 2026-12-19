@@ -82,6 +82,12 @@ export interface Game {
   pointStep: number;
   /** Cách xác định hạng 1: điểm cao nhất hoặc điểm thấp nhất. */
   scoreOrder: ScoreOrder;
+  /**
+   * Người cầm cờ: khi zero-sum bật, đây là người cuối cùng bị dồn điểm. Điểm của
+   * họ mỗi vòng luôn tự tính cho tổng về 0 và không nhập tay được. Bỏ trống hoặc
+   * `null` là chưa có ai cầm cờ.
+   */
+  flagHolderId?: string | null;
   status: GameStatus;
   players: Player[];
   rounds: Round[];

@@ -225,6 +225,20 @@ export function markPlayerLeft(game: Game, playerId: string, now: number = Date.
 }
 
 /**
+ * Chọn người cầm cờ, hoặc bỏ cờ bằng `null`.
+ *
+ * Chỉ ảnh hưởng các vòng nhập từ nay về sau: vòng đã lưu giữ nguyên điểm, vì
+ * điểm của người cầm cờ được ghi như mọi điểm khác khi lưu vòng.
+ */
+export function setFlagHolder(
+  game: Game,
+  playerId: string | null,
+  now: number = Date.now(),
+): Game {
+  if (playerId !== null && !game.players.some((p) => p.id === playerId)) return game;
+  return { ...game, flagHolderId: playerId, updatedAt: now };
+}
+/**
  * Hoàn tác việc cho rời ván.
  *
  * Dành cho trường hợp bấm nhầm. Lưu ý giới hạn của mô hình: mỗi người chỉ có

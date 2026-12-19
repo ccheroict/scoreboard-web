@@ -78,6 +78,10 @@ export const routes: RouteRecordRaw[] = [
 export const router = createRouter({
   history: createWebHashHistory(),
   routes,
+  // Sang màn hình khác (kể cả sau khi lưu vòng) luôn bắt đầu từ đầu trang, nếu
+  // không bảng điểm dài sẽ giữ nguyên vị trí cuộn cũ. Nút Back của trình duyệt
+  // vẫn trả về đúng vị trí đã cuộn.
+  scrollBehavior: (_to, _from, savedPosition) => savedPosition ?? { left: 0, top: 0 },
 });
 
 /**

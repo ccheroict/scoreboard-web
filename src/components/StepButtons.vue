@@ -22,6 +22,8 @@ const props = defineProps<{
   step: number;
   /** Tên người chơi, để nhãn trợ năng nói rõ nút này của ai. */
   playerName: string;
+  /** Khoá cả hai nút, ví dụ với người cầm cờ có điểm tự tính. */
+  disabled?: boolean;
 }>();
 
 const emit = defineEmits<{ step: [delta: number] }>();
@@ -34,6 +36,7 @@ const emit = defineEmits<{ step: [delta: number] }>();
     <button
       type="button"
       class="btn btn-minus min-h-touch gap-1.5"
+      :disabled="props.disabled"
       :aria-label="`Giảm ${props.step} điểm cho ${props.playerName}`"
       @click="emit('step', -props.step)"
     >
@@ -46,6 +49,7 @@ const emit = defineEmits<{ step: [delta: number] }>();
     <button
       type="button"
       class="btn btn-plus min-h-touch gap-1.5"
+      :disabled="props.disabled"
       :aria-label="`Tăng ${props.step} điểm cho ${props.playerName}`"
       @click="emit('step', props.step)"
     >

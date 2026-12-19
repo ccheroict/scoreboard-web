@@ -271,6 +271,18 @@ describe('nút tăng/giảm điểm', () => {
     expect(fieldValue(wrapper, 'An')).toBe('-10');
   });
 
+  it('All+/All- cộng trừ cho tất cả khi ván không có người cầm cờ', async () => {
+    const game = await seedGame({ zeroSum: false });
+    const { wrapper } = await mountView(RoundEntryView, { route: `/game/${game.id}/round/new` });
+    await waitFor(() => wrapper.text().includes('An'));
+    const allButton = (label: string) => wrapper.findAll('button').find((b) => b.text() === label)!;
+    await allButton('All+1').trigger('click');
+    await allButton('All+1').trigger('click');
+    await allButton('All-1').trigger('click');
+    for (const name of ['An', 'Bình', 'Chi']) {
+      expect(wrapper.find<HTMLInputElement>(`[aria-label="Điểm của ${name}"]`).element.value).toBe('1');
+    }
+  });
   it('mỗi người chơi có cặp nút riêng, không ảnh hưởng nhau', async () => {
     const game = await seedGame({ zeroSum: false });
     const { wrapper } = await mountView(RoundEntryView, { route: `/game/${game.id}/round/new` });

@@ -24,9 +24,11 @@ import StepButtons from '../components/StepButtons.vue';
 import ZeroSumBar from '../components/ZeroSumBar.vue';
 import { DEFAULT_POINT_STEP, draftFromRound, emptyDraftFor, upsertRound } from '../domain/gameOps';
 import {
+  applyFlagHolder,
   applyStep,
   balanceOnto,
   computeStandings,
+  flagHolderOf,
   participantsOf,
   remainingToZero,
   roundSum,
@@ -187,11 +189,31 @@ const totalsBefore = computed(() => {
   return new Map(computeStandings(game).map((s) => [s.playerId, s.total]));
 });
 
-const sum = computed(() => (draft.value ? roundSum(draft.value.entries) : 0));
-const remaining = computed(() => (draft.value ? remainingToZero(draft.value.entries) : 0));
+/** Người cầm cờ của vòng này: điểm tự tính, không nhập tay được. */
+const flagHolderId = computed(() =>
+  active.game && draft.value ? flagHolderOf(active.game, draft.value.index) : null,
+);
+
+/**
+ * Vòng đang nhập kèm điểm của người cầm cờ.
+ *
+ * Điểm này luôn được suy ra từ các ô còn lại chứ không lưu vào `draft`: nhờ vậy
+ * nó không thể lệch, kể cả khi nháp khôi phục từ lần trước có số cũ hay khi đổi
+ * người cầm cờ giữa chừng. Tổng, kiểm tra hợp lệ và lưu đều dùng bản này.
+ */
+const effectiveDraft = computed<RoundDraft | null>(() =>
+  draft.value
+    ? { ...draft.value, entries: applyFlagHolder(draft.value.entries, flagHolderId.value) }
+    : null,
+);
+
+const sum = computed(() => (effectiveDraft.value ? roundSum(effectiveDraft.value.entries) : 0));
+const remaining = computed(() =>
+  effectiveDraft.value ? remainingToZero(effectiveDraft.value.entries) : 0,
+);
 
 const issues = computed(() =>
-  active.game && draft.value ? validateRound(active.game, draft.value) : [],
+  active.game && effectiveDraft.value ? validateRound(active.game, effectiveDraft.value) : [],
 );
 
 function issueForPlayer(playerId: string): string | null {
@@ -239,10 +261,12 @@ const canBalance = computed(() => remaining.value !== 0 && absorber.value !== nu
  * ở một nơi, thay vì nới lỏng kiểu của ô nhập.
  */
 function entryOf(playerId: string): number | null {
-  return draft.value?.entries[playerId] ?? null;
+  return effectiveDraft.value?.entries[playerId] ?? null;
 }
 
 function setEntry(playerId: string, value: number | null) {
+  // Người cầm cờ không nhận điểm nhập tay, dù ô đã bị khoá trên giao diện.
+  if (playerId === flagHolderId.value) return;
   if (draft.value) draft.value.entries[playerId] = value;
 }
 
@@ -252,6 +276,20 @@ const pointStep = computed(() => active.game?.pointStep ?? DEFAULT_POINT_STEP);
 /** Tăng/giảm một ô điểm bằng nút, không cần mở bàn phím. */
 function stepEntry(playerId: string, delta: number) {
   setEntry(playerId, applyStep(entryOf(playerId), delta));
+}
+
+/**
+ * Tăng/giảm một bước cho tất cả mọi người, trừ người cầm cờ.
+ *
+ * Người cầm cờ không được động tới: điểm của họ tự tính từ các ô còn lại, nên
+ * sau khi mọi người đổi thì điểm của họ đổi ngược lại cho tổng vòng vẫn về 0.
+ * Ván không có người cầm cờ thì áp dụng cho tất cả.
+ */
+function stepAll(delta: number) {
+  for (const player of participants.value) {
+    if (player.id === flagHolderId.value) continue;
+    stepEntry(player.id, delta);
+  }
 }
 
 function balance() {
@@ -266,7 +304,7 @@ async function save() {
   if (!game || !draft.value || !canSave.value) return;
 
   isSaving.value = true;
-  const saved = await active.apply(upsertRound(game, draft.value));
+  const saved = await active.apply(upsertRound(game, effectiveDraft.value ?? draft.value));
   isSaving.value = false;
 
   if (saved) {
@@ -313,17 +351,34 @@ const title = computed(() => {
         </button>
       </div>
 
-      <p class="text-sm text-ink-400">
-        Gõ số, hoặc bấm <span class="font-mono">−</span>/<span class="font-mono">+</span> để tăng
-        giảm từng {{ pointStep }} điểm. Điểm ăn là số dương, điểm thua là số âm (bấm
-        <span class="font-mono">−</span> từ ô trống để ra số âm). Ai không chơi vòng này thì để trống.
-      </p>
-
+      <div class="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          class="btn btn-minus min-h-touch gap-1.5"
+          :aria-label="`Giảm ${pointStep} điểm cho tất cả`"
+          @click="stepAll(-pointStep)"
+        >
+          <span class="font-mono tabular-nums">All-{{ pointStep }}</span>
+        </button>
+        <button
+          type="button"
+          class="btn btn-plus min-h-touch gap-1.5"
+          :aria-label="`Tăng ${pointStep} điểm cho tất cả`"
+          @click="stepAll(pointStep)"
+        >
+          <span class="font-mono tabular-nums">All+{{ pointStep }}</span>
+        </button>
+      </div>
       <ul class="flex flex-col gap-2">
         <li v-for="player in participants" :key="player.id" class="card flex flex-col gap-2">
           <div class="flex items-center gap-3">
             <span class="min-w-0 flex-1">
-              <span class="block truncate font-semibold text-ink-200">{{ player.name }}</span>
+              <span class="block truncate font-semibold text-ink-200">
+                <span v-if="player.id === flagHolderId" aria-hidden="true">🚩 </span>{{ player.name }}
+              </span>
+              <span v-if="player.id === flagHolderId" class="block text-xs text-warn-400">
+                Cầm cờ: tự nhận phần còn lại
+              </span>
               <span class="block text-xs text-ink-400">
                 đang có
                 <span class="font-mono tabular-nums">
@@ -336,6 +391,7 @@ const title = computed(() => {
               :model-value="entryOf(player.id)"
               @update:model-value="(value) => setEntry(player.id, value)"
               clearable
+              :disabled="player.id === flagHolderId"
               class="w-44 shrink-0"
               placeholder="—"
               :invalid="!!issueForPlayer(player.id)"
@@ -346,6 +402,7 @@ const title = computed(() => {
           <StepButtons
             :step="pointStep"
             :player-name="player.name"
+            :disabled="player.id === flagHolderId"
             @step="(delta) => stepEntry(player.id, delta)"
           />
 

@@ -40,7 +40,19 @@ describe('kết thúc ván', () => {
 
     await clickByText(wrapper, 'Kết thúc ván');
 
-    expect(wrapper.text()).toContain('Mở lại được bất cứ lúc nào');
+    const dialog = wrapper.find('[role="alertdialog"][aria-modal="true"]');
+    expect(dialog.exists()).toBe(true);
+    expect(dialog.text()).toContain('Mở lại được bất cứ lúc nào');
+    expect((await getGame(game.id))!.status).toBe('active');
+  });
+
+  it('huỷ hộp thoại thì ván vẫn đang chơi', async () => {
+    const game = await saveGame(playedGame());
+    const { wrapper } = await mountView(GameBoardView, { route: `/game/${game.id}` });
+    await waitFor(() => wrapper.text().includes('Kết thúc ván'));
+    await clickByText(wrapper, 'Kết thúc ván');
+    await clickByText(wrapper.find('[role="alertdialog"]'), 'Huỷ');
+    expect(wrapper.find('[role="alertdialog"]').exists()).toBe(false);
     expect((await getGame(game.id))!.status).toBe('active');
   });
 
@@ -50,7 +62,7 @@ describe('kết thúc ván', () => {
     await waitFor(() => wrapper.text().includes('Kết thúc ván'));
 
     await clickByText(wrapper, 'Kết thúc ván');
-    await clickByText(wrapper, 'Kết thúc ván');
+    await clickByText(wrapper.find('[role="alertdialog"]'), 'Kết thúc ván');
     await waitFor(() => wrapper.text().includes('Ván đã kết thúc'));
 
     expect((await getGame(game.id))!.status).toBe('finished');

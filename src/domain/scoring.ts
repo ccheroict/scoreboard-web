@@ -158,6 +158,39 @@ export function balanceOnto(entries: DraftEntries, playerId: string): Record<str
 }
 
 /**
+ * Người cầm cờ của một vòng, hoặc `null` nếu vòng đó không có.
+ *
+ * Chỉ có nghĩa khi zero-sum bật (cầm cờ là người nhận phần dồn cuối cùng), và
+ * chỉ khi người đó có mặt ở vòng này: người đã rời ván hoặc chưa vào ván thì
+ * không thể nhận điểm, nên vòng đó quay về nhập bình thường.
+ */
+export function flagHolderOf(game: Game, roundIndex: number): string | null {
+  const holderId = game.flagHolderId;
+  if (!game.zeroSum || !holderId) return null;
+  return participantsOf(game, roundIndex).some((p) => p.id === holderId) ? holderId : null;
+}
+/**
+ * Điền điểm của người cầm cờ cho tổng vòng về 0.
+ *
+ * Khi chưa ai khác có điểm thì ô của người cầm cờ để trống: nếu điền 0 thì vòng
+ * chưa nhập gì sẽ bị coi là đã có người ghi điểm. Trả về bản sao.
+ */
+export function applyFlagHolder(
+  entries: DraftEntries,
+  holderId: string | null,
+): Record<string, number | null> {
+  const result: Record<string, number | null> = {};
+  for (const [id, value] of Object.entries(entries)) {
+    result[id] = value ?? null;
+  }
+  if (holderId === null) return result;
+  const others = { ...result };
+  delete others[holderId];
+  const anyFilled = Object.values(others).some((value) => value !== null);
+  result[holderId] = anyFilled ? remainingToZero(others) : null;
+  return result;
+}
+/**
  * Tăng hoặc giảm một ô điểm theo bước đã chọn.
  *
  * Ô đang trống được coi là 0, nên bấm `+5` ở ô trống ra `+5` chứ không phải

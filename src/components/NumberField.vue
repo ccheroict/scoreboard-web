@@ -27,8 +27,10 @@ const props = withDefaults(
     clearable?: boolean;
     /** Tô viền đỏ khi ô này đang có lỗi. */
     invalid?: boolean;
+    /** Khoá ô: không gõ, không đổi dấu, không xoá được. Dùng cho giá trị tự tính. */
+    disabled?: boolean;
   }>(),
-  { allowNegative: true, signToggle: false, clearable: false, invalid: false },
+  { allowNegative: true, signToggle: false, clearable: false, invalid: false, disabled: false },
 );
 
 const emit = defineEmits<{ 'update:modelValue': [number | null] }>();
@@ -106,6 +108,7 @@ defineExpose({ focus: () => inputEl.value?.focus() });
       v-if="signToggle"
       type="button"
       class="btn btn-ghost min-w-touch shrink-0 px-0 text-xl leading-none"
+      :disabled="disabled"
       aria-label="Đổi dấu điểm"
       @click="toggleSign"
     >
@@ -119,11 +122,12 @@ defineExpose({ focus: () => inputEl.value?.focus() });
       inputmode="numeric"
       autocomplete="off"
       enterkeyhint="next"
-      class="field min-w-0 flex-1 text-right font-mono tabular-nums"
+      class="field min-w-0 flex-1 text-right font-mono tabular-nums disabled:opacity-70"
       :class="invalid ? 'border-loss-500' : ''"
       :placeholder="placeholder"
       :aria-label="ariaLabel"
       :aria-invalid="invalid || undefined"
+      :disabled="disabled"
       @input="onInput"
     />
 
@@ -132,7 +136,7 @@ defineExpose({ focus: () => inputEl.value?.focus() });
       type="button"
       class="btn btn-ghost min-w-touch shrink-0 px-0"
       aria-label="Xoá điểm đã nhập"
-      :disabled="text === ''"
+      :disabled="disabled || text === ''"
       @click="clear"
     >
       <!-- Thùng rác: nút này xoá điểm của người chơi trong vòng, dấu × dễ bị

@@ -13,10 +13,10 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AppHeader from '../components/AppHeader.vue';
-import ConfirmAction from '../components/ConfirmAction.vue';
+import ConfirmDialog from '../components/ConfirmDialog.vue';
 import ScoreTable from '../components/ScoreTable.vue';
 import StandingsList from '../components/StandingsList.vue';
-import { DEFAULT_POINT_STEP } from '../domain/gameOps';
+import { DEFAULT_POINT_STEP, setFlagHolder } from '../domain/gameOps';
 import { scoreboardToText } from '../domain/report';
 import type { Round } from '../domain/types';
 import { shareText } from '../infra/share';
@@ -49,6 +49,43 @@ const rulesLabel = computed(() => {
   return parts.join(' · ');
 });
 
+/** Đang hỏi xác nhận kết thúc ván. */
+const confirmingFinish = ref(false);
+async function finishGame() {
+  confirmingFinish.value = false;
+  await active.finish();
+}
+/**
+ * Thay đổi người cầm cờ đang chờ xác nhận.
+ *
+ * Đổi cờ làm đổi người bị dồn điểm ở mọi vòng nhập sau đó, nên không áp dụng ngay
+ * khi bấm: một lần chạm nhầm trên màn hình điện thoại sẽ lặng lẽ đổi ai nhận điểm.
+ */
+
+const pendingFlag = ref<{ playerId: string | null } | null>(null);
+function playerName(playerId: string | null): string {
+  return active.game?.players.find((p) => p.id === playerId)?.name ?? '';
+}
+const flagQuestion = computed(() => {
+  const game = active.game;
+  const pending = pendingFlag.value;
+  if (!game || !pending) return '';
+  if (pending.playerId === null) {
+    return `Bỏ cờ của ${playerName(game.flagHolderId ?? null)}? Từ vòng nhập tới, không ai tự nhận phần điểm còn lại nữa.`;
+  }
+  const from = game.flagHolderId ? ` thay cho ${playerName(game.flagHolderId)}` : '';
+  return `Giao cờ cho ${playerName(pending.playerId)}${from}? Từ vòng nhập tới, ${playerName(pending.playerId)} tự nhận phần điểm còn lại. Các vòng đã lưu giữ nguyên.`;
+});
+function changeFlagHolder(playerId: string | null) {
+  if (!active.game || active.isReadOnly) return;
+  pendingFlag.value = { playerId };
+}
+async function confirmFlagChange() {
+  const pending = pendingFlag.value;
+  pendingFlag.value = null;
+  if (!active.game || !pending || active.isReadOnly) return;
+  await active.apply(setFlagHolder(active.game, pending.playerId));
+}
 function editRound(round: Round) {
   if (!active.game || active.isReadOnly) return;
   void router.push({
@@ -132,7 +169,26 @@ async function share() {
         <p v-if="active.isReadOnly" class="text-xs font-semibold text-warn-400">Ván đã kết thúc</p>
       </div>
 
-      <StandingsList :game="active.game" :standings="active.ranked" />
+      <StandingsList
+        :game="active.game"
+        :standings="active.ranked"
+        :flag-selectable="!active.isReadOnly"
+        @update:flag-holder="changeFlagHolder"
+      />
+      <ConfirmDialog
+        v-if="pendingFlag"
+        :title="pendingFlag.playerId === null ? 'Bỏ cờ' : 'Giao cờ'"
+        :message="flagQuestion"
+        confirm-label="Xác nhận"
+        @confirm="confirmFlagChange"
+        @cancel="pendingFlag = null"
+      />
+      <p
+        v-if="active.game.zeroSum && !active.isReadOnly"
+        class="-mt-2 px-1 text-xs text-ink-400"
+      >
+        Chọn nút tròn để giao cờ: người cầm cờ luôn nhận phần điểm còn lại của vòng.
+      </p>
 
       <section class="flex flex-col gap-2">
         <h2 class="px-1 text-sm font-semibold tracking-wide text-ink-400 uppercase">
@@ -157,13 +213,14 @@ async function share() {
           aria-label="Bảng điểm dạng văn bản"
         />
 
-        <ConfirmAction
+        <button
           v-if="!active.isReadOnly"
-          label="Kết thúc ván"
-          question="Ván sẽ chuyển sang chỉ đọc: không nhập thêm vòng và không sửa vòng cũ. Mở lại được bất cứ lúc nào."
-          confirm-label="Kết thúc ván"
-          @confirm="active.finish()"
-        />
+          type="button"
+          class="btn btn-danger"
+          @click="confirmingFinish = true"
+        >
+          Kết thúc ván
+        </button>
         <button v-else type="button" class="btn btn-ghost" @click="active.reopen()">
           Mở lại ván
         </button>
@@ -171,7 +228,15 @@ async function share() {
     </template>
   </main>
 
-  <!-- Dải hoàn tác sau khi xoá vòng. Tự biến mất sau một lúc, vì nó che mất nút
+  <ConfirmDialog
+    v-if="confirmingFinish"
+    title="Kết thúc ván?"
+    message="Ván sẽ chuyển sang chỉ đọc: không nhập thêm vòng và không sửa vòng cũ. Mở lại được bất cứ lúc nào."
+    confirm-label="Kết thúc ván"
+    danger
+    @confirm="finishGame"
+    @cancel="confirmingFinish = false"
+  />  <!-- Dải hoàn tác sau khi xoá vòng. Tự biến mất sau một lúc, vì nó che mất nút
        "Vòng mới" ở đáy màn hình. -->
   <div v-if="active.undoLabel" class="sticky bottom-0 px-4">
     <div class="card flex items-center gap-3 border-warn-400/40 py-3">
