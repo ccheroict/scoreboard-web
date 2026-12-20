@@ -6,6 +6,11 @@
  * ngang với cột "Vòng" dính bên trái và hàng tên người chơi dính bên trên —
  * không có hai thứ đó thì cuộn sang phải là mất dấu không biết số nào của ai.
  *
+ * Hàng tên và hàng "Tổng" cũng dính theo chiều dọc. `position: sticky` chỉ dính
+ * được vào vùng cuộn gần nhất, mà vùng đó chính là khung cuộn ngang này, nên
+ * khung phải có chiều cao giới hạn — dính vào trang thì không làm được chừng nào
+ * bảng còn nằm trong một khung cuộn ngang.
+ *
  * Ô trống hiện "—" chứ không hiện 0: người không chơi vòng đó khác với người
  * chơi và được 0 điểm.
  */
@@ -24,6 +29,25 @@ const props = defineProps<{
 const emit = defineEmits<{ edit: [Round] }>();
 
 const standings = computed(() => computeStandings(props.game));
+
+/**
+ * Cột của từng người kèm hạng hiện tại.
+ *
+ * Hạng đi theo tên ở hàng tiêu đề để biết ai đang dẫn mà không phải cuộn ngược
+ * lên bảng xếp hạng. Thứ tự cột vẫn là thứ tự tham gia, nên đồng hạng không gộp
+ * theo dòng như bảng xếp hạng được mà đánh dấu bằng `=` ngay trên con số.
+ */
+const columns = computed(() => {
+  const byRank = new Map<number, number>();
+  for (const standing of standings.value) {
+    byRank.set(standing.rank, (byRank.get(standing.rank) ?? 0) + 1);
+  }
+
+  return props.game.players.map((player) => {
+    const rank = standings.value.find((s) => s.playerId === player.id)?.rank ?? 0;
+    return { player, rank, tied: (byRank.get(rank) ?? 0) > 1 };
+  });
+});
 
 /** Chỉ hiện hàng "khởi đầu" khi có người bắt đầu khác 0 — nếu không thì nó chỉ là hàng số 0 vô nghĩa. */
 const showInitialRow = computed(() => props.game.players.some((p) => p.initialScore !== 0));
@@ -55,28 +79,46 @@ const toneClass = {
 <template>
   <!-- `isolate` tạo stacking context riêng: z-index của cột tên dính trái chỉ
        có nghĩa bên trong bảng. Thiếu nó, ô "Tổng" (z-10/z-20) nổi lên trên thanh
-       nút dính đáy và header của trang khi cuộn. -->
-  <div class="isolate overflow-x-auto rounded-2xl border border-ink-700/70">
+       nút dính đáy và header của trang khi cuộn.
+
+       Chiều cao trần chừa chỗ cho header trang và thanh "Vòng mới" dính đáy. Bảng
+       ngắn hơn trần thì không sinh thanh cuộn, và cuộn hết bảng thì trang cuộn
+       tiếp như thường. -->
+  <div
+    class="isolate max-h-[calc(100dvh-11rem)] overflow-auto overscroll-x-contain rounded-2xl border border-ink-700/70"
+  >
     <table class="w-full border-collapse text-sm">
       <caption class="sr-only">
         Điểm từng vòng của ván {{ game.name }}
       </caption>
 
       <thead>
+        <!-- Viền của ô dính bị `border-collapse` bỏ qua khi cuộn, nên mép dưới
+             hàng tên vẽ bằng box-shadow. -->
         <tr>
           <th
             scope="col"
-            class="sticky left-0 z-20 bg-ink-800 px-3 py-2 text-left font-semibold text-ink-400"
+            class="sticky top-0 left-0 z-30 bg-ink-800 px-3 py-2 text-left font-semibold text-ink-400 shadow-[0_1px_0_0_var(--color-ink-700)]"
           >
             Vòng
           </th>
           <th
-            v-for="player in game.players"
-            :key="player.id"
+            v-for="col in columns"
+            :key="col.player.id"
             scope="col"
-            class="bg-ink-800 px-3 py-2 text-right font-semibold whitespace-nowrap text-ink-200"
+            class="sticky top-0 z-20 bg-ink-800 px-3 py-2 text-right font-semibold whitespace-nowrap text-ink-200 shadow-[0_1px_0_0_var(--color-ink-700)]"
           >
-            {{ player.name }}
+            {{ col.player.name
+            }}<sup
+              v-if="col.rank > 0"
+              class="ml-0.5 font-mono text-[0.7em] tabular-nums"
+              :class="col.rank === 1 && game.rounds.length > 0 ? 'text-brand-400' : 'text-ink-400'"
+            >
+              <span class="sr-only">
+                {{ col.tied ? 'đồng hạng' : 'hạng' }} {{ col.rank }}
+              </span>
+              <span aria-hidden="true">{{ col.tied ? '=' : '' }}{{ col.rank }}</span>
+            </sup>
           </th>
         </tr>
       </thead>
@@ -132,14 +174,17 @@ const toneClass = {
       </tbody>
 
       <tfoot>
-        <tr class="border-t-2 border-ink-700">
-          <th scope="row" class="sticky left-0 z-10 bg-ink-800 px-3 py-2 text-left text-ink-400">
+        <tr>
+          <th
+            scope="row"
+            class="sticky bottom-0 left-0 z-30 bg-ink-800 px-3 py-2 text-left text-ink-400 shadow-[0_-2px_0_0_var(--color-ink-700)]"
+          >
             Tổng
           </th>
           <td
             v-for="standing in standings"
             :key="standing.playerId"
-            class="bg-ink-800 px-3 py-2 text-right font-mono font-bold tabular-nums"
+            class="sticky bottom-0 z-20 bg-ink-800 px-3 py-2 text-right font-mono font-bold tabular-nums shadow-[0_-2px_0_0_var(--color-ink-700)]"
             :class="standing.total >= 0 ? 'text-gain-400' : 'text-loss-400'"
           >
             {{ formatPoints(standing.total) }}

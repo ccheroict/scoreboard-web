@@ -26,6 +26,21 @@ function rowCells(wrapper: Awaited<ReturnType<typeof openBoard>>['wrapper'], lab
   return row.findAll('td').map((td) => td.text());
 }
 
+/** Tên các cột của bảng chi tiết, bỏ phần hạng hiện nhỏ cạnh tên. */
+function columnNames(wrapper: Awaited<ReturnType<typeof openBoard>>['wrapper']) {
+  return wrapper.findAll('thead th').map((th) => {
+    const rank = th.find('sup');
+    return rank.exists() ? th.text().replace(rank.text(), '').trim() : th.text();
+  });
+}
+
+/** Hạng hiện ra cạnh mỗi tên cột, theo đúng thứ tự cột. */
+function columnRanks(wrapper: Awaited<ReturnType<typeof openBoard>>['wrapper']) {
+  return wrapper
+    .findAll('thead th sup [aria-hidden="true"]')
+    .map((el) => el.text());
+}
+
 beforeEach(async () => {
   setActivePinia(createPinia());
   await deleteAllGames();
@@ -65,6 +80,16 @@ describe('xếp hạng', () => {
     expect(ranks).toEqual(['1', '=', '3']);
   });
 
+  it('hạng hiện cạnh tên cột, đồng hạng đánh dấu bằng "="', async () => {
+    const { wrapper } = await openBoard({
+      players: [['An', 30], ['Bình', 30], ['Chi', 10]],
+    });
+
+    // Cột xếp theo thứ tự lập ván nên không gộp đồng hạng theo dòng như bảng xếp
+    // hạng được: cả An và Bình đều phải tự mang dấu `=`.
+    expect(columnRanks(wrapper)).toEqual(['=1', '=1', '3']);
+  });
+
   it('người đồng hạng xếp theo thứ tự được thêm vào ván, không theo tên', async () => {
     const { wrapper } = await openBoard({
       players: [['Chi', 10], ['An', 10], ['Bình', 10]],
@@ -96,8 +121,9 @@ describe('xếp hạng', () => {
     expect(rankingNames.slice(0, 3)).toEqual(['Bình', 'Chi', 'An']);
 
     // Bảng chi tiết luôn giữ thứ tự lập ván, không nhảy cột sau mỗi vòng.
-    const headers = wrapper.findAll('thead th').map((th) => th.text());
-    expect(headers).toEqual(['Vòng', 'An', 'Bình', 'Chi']);
+    expect(columnNames(wrapper)).toEqual(['Vòng', 'An', 'Bình', 'Chi']);
+    // Chiều xếp hạng đảo, nên hạng cạnh tên cũng đảo theo: An cao điểm nhất là hạng 3.
+    expect(columnRanks(wrapper)).toEqual(['3', '1', '2']);
     expect(wrapper.text()).toContain('điểm thấp xếp trước');
   });
 
@@ -119,7 +145,7 @@ describe('bảng chi tiết từng vòng', () => {
       rounds: [{ An: -10, Bình: 10 }, { An: -20, Bình: 20 }],
     });
 
-    const headers = wrapper.findAll('thead th').map((th) => th.text());
+    const headers = columnNames(wrapper);
     expect(headers).toEqual(['Vòng', 'An', 'Bình']);
 
     expect(rowCells(wrapper, '1')).toEqual(['-10', '+10']);
