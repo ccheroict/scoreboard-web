@@ -15,7 +15,7 @@
  * chơi và được 0 điểm.
  */
 
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import type { Game, Round } from '../domain/types';
 import { computeStandings, playsInRound } from '../domain/scoring';
 import { formatNumber, formatPoints } from '../domain/money';
@@ -52,6 +52,48 @@ const columns = computed(() => {
 /** Chỉ hiện hàng "khởi đầu" khi có người bắt đầu khác 0 — nếu không thì nó chỉ là hàng số 0 vô nghĩa. */
 const showInitialRow = computed(() => props.game.players.some((p) => p.initialScore !== 0));
 
+/** Số hàng vòng nhìn thấy cùng lúc; nhiều hơn thì bảng cuộn dọc bên trong khung. */
+const MAX_VISIBLE_ROUNDS = 8;
+
+/** Chiều cao trần theo màn hình, để hàng tên và hàng tổng cùng nằm trong tầm nhìn. */
+const VIEWPORT_LIMIT = 'calc(100dvh - 11rem)';
+
+/**
+ * Chiều cao tối đa của khung: thấp hơn giữa trần theo màn hình và đúng
+ * `MAX_VISIBLE_ROUNDS` hàng vòng.
+ *
+ * Tính theo kích thước ô cố định (chữ `text-sm` cao 1.25rem + `py-2` = 2.25rem,
+ * cộng viền trên 1px mỗi hàng thân) thay vì đo DOM. Hàng tên và hàng tổng vẽ mép
+ * bằng box-shadow nên không tốn chiều cao. Hàng có ghi chú cao hơn, nên khi đó
+ * số hàng nhìn thấy ít hơn 8, không bao giờ nhiều hơn.
+ */
+const maxHeight = computed(() => {
+  if (props.game.rounds.length <= MAX_VISIBLE_ROUNDS) return VIEWPORT_LIMIT;
+  const bodyRows = MAX_VISIBLE_ROUNDS + (showInitialRow.value ? 1 : 0);
+  // Hàng tên + các hàng thân + hàng tổng, cộng viền 1px mỗi hàng thân và 2px viền khung.
+  const rows = `calc(${bodyRows + 2} * 2.25rem + ${bodyRows + 2}px)`;
+  return `min(${VIEWPORT_LIMIT}, ${rows})`;
+});
+
+const scrollBox = ref<HTMLElement | null>(null);
+
+/**
+ * Cuộn khung xuống vòng mới nhất.
+ *
+ * Giữa ván, thứ người ta cần soát là vòng vừa nhập, không phải vòng 1. Chạy khi
+ * bảng hiện ra, khi mở ván khác, và khi số vòng đổi (vừa thêm, xoá hoặc hoàn tác
+ * một vòng). Sửa điểm một vòng cũ không đổi số vòng nên không kéo khung đi mất
+ * chỗ đang xem. `flush: 'post'` để đo chiều cao sau khi hàng mới đã được vẽ.
+ */
+watch(
+  [() => props.game.id, () => props.game.rounds.length, scrollBox],
+  () => {
+    const box = scrollBox.value;
+    if (box) box.scrollTop = box.scrollHeight;
+  },
+  { flush: 'post', immediate: true },
+);
+
 function cellFor(round: Round, playerId: string): { text: string; tone: 'gain' | 'loss' | 'none' } {
   const points = round.entries[playerId];
 
@@ -85,7 +127,10 @@ const toneClass = {
        ngắn hơn trần thì không sinh thanh cuộn, và cuộn hết bảng thì trang cuộn
        tiếp như thường. -->
   <div
-    class="isolate max-h-[calc(100dvh-11rem)] overflow-auto overscroll-x-contain rounded-2xl border border-ink-700/70"
+    ref="scrollBox"
+    class="isolate overflow-auto overscroll-x-contain rounded-2xl border border-ink-700/70"
+    :style="{ maxHeight }"
+    data-testid="score-table-scroll"
   >
     <table class="w-full border-collapse text-sm">
       <caption class="sr-only">
